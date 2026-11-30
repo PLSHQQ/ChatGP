@@ -1,0 +1,21 @@
+{
+  "version": "6.1",
+  "minecraft": "1.21.11",
+  "resource_pack_format": [
+    75,
+    0
+  ],
+  "artifact": "AnimeFusion_JJK_JoJo_FX_V6.1_1.21.11.zip",
+  "sha1": "41a92f6ffe9ad5b5773e7041ad8d40653b6b1073",
+  "new_png": 470,
+  "datapack_commands_changed": 685,
+  "datapack_model_ids": 504,
+  "skript_bindings": 76,
+  "skript_files": 6,
+  "resource_entries": 9747,
+  "original_v6_entries_preserved": 8337,
+  "unmapped_commands_in_selected_datapack_scan": 0,
+  "archive_validation": "passed locally",
+  "runtime_tested": false,
+  "artifact_uploaded_to_github": false
+}
