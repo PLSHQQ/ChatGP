@@ -1,0 +1,362 @@
+[
+  {
+    "stage": 1,
+    "name": "san_diego_church",
+    "anchor": "finish",
+    "origin": [
+      314,
+      20,
+      64
+    ],
+    "world_origin": [
+      314,
+      84,
+      64
+    ],
+    "dimensions": [
+      23,
+      18,
+      27
+    ],
+    "minimum_route_clearance": 21.0,
+    "ground_relief": 3,
+    "natural_vegetation_removed": 162,
+    "representative": [
+      319,
+      87,
+      70,
+      "minecraft:smooth_sandstone"
+    ],
+    "description": "Finish: Santa Maria Novella; original architecture adapted."
+  },
+  {
+    "stage": 2,
+    "name": "red_canyon_camp",
+    "anchor": "rest1",
+    "origin": [
+      206,
+      19,
+      88
+    ],
+    "world_origin": [
+      1230,
+      83,
+      88
+    ],
+    "dimensions": [
+      21,
+      12,
+      21
+    ],
+    "minimum_route_clearance": 11.18,
+    "ground_relief": 2,
+    "natural_vegetation_removed": 0,
+    "representative": [
+      1235,
+      86,
+      93,
+      "minecraft:white_wool"
+    ],
+    "description": "Red Canyon camp; Zombie Horse visual area, no fake horse award."
+  },
+  {
+    "stage": 2,
+    "name": "devils_palm",
+    "anchor": "relic",
+    "origin": [
+      139,
+      14,
+      112
+    ],
+    "world_origin": [
+      1163,
+      78,
+      112
+    ],
+    "dimensions": [
+      25,
+      14,
+      25
+    ],
+    "minimum_route_clearance": 9.85,
+    "ground_relief": 2,
+    "natural_vegetation_removed": 0,
+    "representative": [
+      1168,
+      81,
+      117,
+      "minecraft:red_sandstone"
+    ],
+    "description": "Devil’s Palm and Left Arm visual area; no free permanent unlock."
+  },
+  {
+    "stage": 3,
+    "name": "rocky_mountain_refuge",
+    "anchor": "rest1",
+    "origin": [
+      206,
+      22,
+      102
+    ],
+    "world_origin": [
+      2254,
+      86,
+      102
+    ],
+    "dimensions": [
+      25,
+      17,
+      25
+    ],
+    "minimum_route_clearance": 10.0,
+    "ground_relief": 5,
+    "natural_vegetation_removed": 1553,
+    "representative": [
+      2256,
+      89,
+      108,
+      "minecraft:deepslate"
+    ],
+    "description": "Rocky Mountains village refuge, Scary Monsters region."
+  },
+  {
+    "stage": 4,
+    "name": "ringo_cabin",
+    "anchor": "cp1",
+    "origin": [
+      68,
+      35,
+      100
+    ],
+    "world_origin": [
+      3140,
+      99,
+      100
+    ],
+    "dimensions": [
+      20,
+      14,
+      19
+    ],
+    "minimum_route_clearance": 9.85,
+    "ground_relief": 2,
+    "natural_vegetation_removed": 410,
+    "representative": [
+      3144,
+      102,
+      104,
+      "minecraft:stripped_spruce_log"
+    ],
+    "description": "Ringo’s cabin: Mandom story encounter."
+  },
+  {
+    "stage": 5,
+    "name": "mississippi_bridge",
+    "anchor": "cp2",
+    "origin": [
+      116,
+      20,
+      68
+    ],
+    "world_origin": [
+      4212,
+      84,
+      68
+    ],
+    "dimensions": [
+      31,
+      11,
+      19
+    ],
+    "minimum_route_clearance": 9.22,
+    "ground_relief": 1,
+    "natural_vegetation_removed": 245,
+    "representative": [
+      4212,
+      87,
+      73,
+      "minecraft:stripped_dark_oak_log"
+    ],
+    "description": "River crossing option, original Minecraft bridge not canon literal."
+  },
+  {
+    "stage": 5,
+    "name": "chicago_blocks",
+    "anchor": "finish",
+    "origin": [
+      307,
+      26,
+      144
+    ],
+    "world_origin": [
+      4403,
+      90,
+      144
+    ],
+    "dimensions": [
+      31,
+      20,
+      27
+    ],
+    "minimum_route_clearance": 30.59,
+    "ground_relief": 3,
+    "natural_vegetation_removed": 556,
+    "representative": [
+      4405,
+      93,
+      147,
+      "minecraft:bricks"
+    ],
+    "description": "Chicago historic-inspired street facade, adapted."
+  },
+  {
+    "stage": 6,
+    "name": "sugar_mountain",
+    "anchor": "rest1",
+    "origin": [
+      137,
+      42,
+      56
+    ],
+    "world_origin": [
+      5257,
+      106,
+      56
+    ],
+    "dimensions": [
+      27,
+      24,
+      27
+    ],
+    "minimum_route_clearance": 9.85,
+    "ground_relief": 5,
+    "natural_vegetation_removed": 0,
+    "representative": [
+      5269,
+      109,
+      68,
+      "minecraft:stripped_spruce_log"
+    ],
+    "description": "Snowy tree, truthful trade story."
+  },
+  {
+    "stage": 7,
+    "name": "gettysburg_ruin",
+    "anchor": "cp2",
+    "origin": [
+      110,
+      26,
+      92
+    ],
+    "world_origin": [
+      6254,
+      90,
+      92
+    ],
+    "dimensions": [
+      25,
+      13,
+      22
+    ],
+    "minimum_route_clearance": 11.0,
+    "ground_relief": 2,
+    "natural_vegetation_removed": 8,
+    "representative": [
+      6258,
+      93,
+      96,
+      "minecraft:mossy_stone_bricks"
+    ],
+    "description": "Civil War ruin and water well."
+  },
+  {
+    "stage": 8,
+    "name": "valentine_train",
+    "anchor": "cp2",
+    "origin": [
+      110,
+      24,
+      82
+    ],
+    "world_origin": [
+      7278,
+      88,
+      82
+    ],
+    "dimensions": [
+      39,
+      12,
+      13
+    ],
+    "minimum_route_clearance": 9.43,
+    "ground_relief": 3,
+    "natural_vegetation_removed": 641,
+    "representative": [
+      7280,
+      91,
+      85,
+      "minecraft:polished_blackstone"
+    ],
+    "description": "Decorative train and golden-spin encounter stage."
+  },
+  {
+    "stage": 8,
+    "name": "union_beach_port",
+    "anchor": "finish",
+    "origin": [
+      318,
+      24,
+      78
+    ],
+    "world_origin": [
+      7486,
+      88,
+      78
+    ],
+    "dimensions": [
+      28,
+      12,
+      23
+    ],
+    "minimum_route_clearance": 9.0,
+    "ground_relief": 5,
+    "natural_vegetation_removed": 0,
+    "representative": [
+      7490,
+      91,
+      83,
+      "minecraft:stripped_spruce_log"
+    ],
+    "description": "Ferry port, next stage launch."
+  },
+  {
+    "stage": 9,
+    "name": "trinity_church",
+    "anchor": "finish",
+    "origin": [
+      275,
+      17,
+      124
+    ],
+    "world_origin": [
+      8467,
+      81,
+      124
+    ],
+    "dimensions": [
+      29,
+      32,
+      31
+    ],
+    "minimum_route_clearance": 9.06,
+    "ground_relief": 0,
+    "natural_vegetation_removed": 0,
+    "representative": [
+      8473,
+      84,
+      131,
+      "minecraft:polished_deepslate"
+    ],
+    "description": "Trinity Church finish, original stylized architecture."
+  }
+]
