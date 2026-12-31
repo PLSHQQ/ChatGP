@@ -1,0 +1,152 @@
+# PLCraft New Content R1: temporary ItemDisplay cast flashes.
+# Install alongside the plcnewfx namespace and explicit successful-cast hooks.
+# OFF until the exact merged resourcepack is active. No gameplay changes.
+options:
+    plcnewfx-enabled: false
+    plcnewfx-max-active: 20
+    plcnewfx-max-per-cycle: 4
+
+function plcNewFxKnown(k: text) :: boolean:
+    if {_k} is "rope_bind" or "rope_glide" or "rope_release" or "sound_record" or "sound_mark" or "sound_release" or "heat_touch" or "heat_charge" or "heat_release" or "hazenoki_r" or "hazenoki_g" or "charles_r" or "charles_g" or "kirara_r" or "kirara_g":
+        return true
+    return false
+
+function plcNewFxClear():
+    loop {plcnewfx::entity::*}:
+        set {_e} to loop-value
+        if {_e} is an item display:
+            if {_e} is valid:
+                if scoreboard tags of {_e} contains "plcnewfx_visual":
+                    kill {_e}
+    delete {plcnewfx::*}
+
+on load:
+    plcNewFxClear()
+    set {plcnewfx::enabled} to {@plcnewfx-enabled}
+    set {plcnewfx::cycle} to 0
+
+on unload:
+    plcNewFxClear()
+
+function plcNewFxItem(k: text, phase: number) :: item:
+    set {_model} to "plcnewfx:effect/%{_k}%/f%{_phase}%"
+    set {_return} to paper with item model {_model}
+    return {_return}
+
+function plcNewFxDraw(k: text, l: location):
+    if {_k} starts with "rope":
+        draw 1 yellow dust particle at {_l}
+    else if {_k} starts with "sound":
+        draw 1 purple dust particle at {_l}
+    else if {_k} starts with "heat":
+        draw 1 flame particle at {_l}
+    else if {_k} is "hazenoki_r":
+        draw 1 flame particle at {_l}
+    else if {_k} is "hazenoki_g":
+        draw 1 lime dust particle at {_l}
+    else if {_k} starts with "charles":
+        draw 1 white dust particle at {_l}
+    else if {_k} starts with "kirara":
+        draw 1 end rod particle at {_l}
+
+function plcNewFxCast(k: text, a: location, b: location) :: boolean:
+    if {plcnewfx::enabled} is not true:
+        return false
+    if plcNewFxKnown({_k}) is false:
+        return false
+    if world of {_a} is not world of {_b}:
+        return false
+    set {_len} to distance between {_a} and {_b}
+    # Caller supplies a validated participating player/target pair. No remote-world effects.
+    if {_len} > 18:
+        return false
+    if {plcnewfx::cycle} is not set:
+        set {plcnewfx::cycle} to 0
+    if {plcnewfx::cycle} >= {@plcnewfx-max-per-cycle}:
+        return false
+    if size of {plcnewfx::entity::*} >= {@plcnewfx-max-active}:
+        return false
+    add 1 to {plcnewfx::cycle}
+    set {_at} to {_b}
+    # Modest scale: impact flashes do not occlude the whole PvP view.
+    set {_scale} to 1.15
+    if {_k} is "hazenoki_r" or "heat_release" or "sound_release":
+        set {_scale} to 1.55
+    else if {_k} is "charles_r" or "heat_touch" or "kirara_r" or "sound_mark":
+        set {_scale} to 0.9
+    spawn item display at {_at}
+    set {_e} to last spawned entity
+    if {_e} is not an item display:
+        return false
+    make {_e} not persistent
+    add "plcnewfx_visual" to scoreboard tags of {_e}
+    set billboard of {_e} to center
+    set item transform of {_e} to no transform
+    set block light override of {_e} to 15
+    set sky light override of {_e} to 15
+    set transformation scale of {_e} to vector({_scale}, {_scale}, {_scale})
+    set {_visual} to plcNewFxItem({_k}, 0)
+    set item of {_e} to {_visual}
+    set {_id} to "%uuid of {_e}%"
+    set {plcnewfx::entity::%{_id}%} to {_e}
+    set {plcnewfx::key::%{_id}%} to {_k}
+    set {plcnewfx::age::%{_id}%} to 0
+    set {plcnewfx::scale::%{_id}%} to {_scale}
+    # Five sparse samples max per accepted cast. No large particle burst, no area damage.
+    plcNewFxDraw({_k}, {_at})
+    if {_len} > 1:
+        set {_v} to vector between {_a} and {_b}
+        loop 4 times:
+            set vector length of {_v} to ({_len} * loop-number / 5)
+            set {_s} to {_a} offset by {_v}
+            plcNewFxDraw({_k}, {_s})
+    return true
+
+function plcNewJoFx(k: text, a: location, b: location):
+    if {_k} starts with "rope" or "sound" or "heat":
+        set {_impact} to {_b}
+        # rope_bind receives a solid-block center; the mechanically verified edge is one block toward the player.
+        if {_k} is "rope_bind":
+            if world of {_a} is not world of {_b}:
+                stop
+            if distance between {_a} and {_b} < 1:
+                stop
+            set {_offset} to vector between {_b} and {_a}
+            set vector length of {_offset} to 1
+            set {_impact} to {_b} offset by {_offset}
+        set {_accepted} to plcNewFxCast({_k}, {_a}, {_impact})
+
+function plcNewJjkFx(k: text, a: location, b: location) :: boolean:
+    if {_k} starts with "hazenoki" or "charles" or "kirara":
+        set {_origin} to {_a} offset by vector(0, 1, 0)
+        set {_impact} to {_b} offset by vector(0, 1, 0)
+        return plcNewFxCast({_k}, {_origin}, {_impact})
+    return false
+
+every 2 ticks:
+    set {plcnewfx::cycle} to 0
+    loop {plcnewfx::entity::*}:
+        set {_id} to loop-index
+        set {_e} to loop-value
+        if {_e} is not valid:
+            delete {plcnewfx::entity::%{_id}%}
+            delete {plcnewfx::key::%{_id}%}
+            delete {plcnewfx::age::%{_id}%}
+            delete {plcnewfx::scale::%{_id}%}
+        else:
+            add 2 to {plcnewfx::age::%{_id}%}
+            set {_age} to {plcnewfx::age::%{_id}%}
+            if {_age} >= 12:
+                if scoreboard tags of {_e} contains "plcnewfx_visual":
+                    kill {_e}
+                delete {plcnewfx::entity::%{_id}%}
+                delete {plcnewfx::key::%{_id}%}
+                delete {plcnewfx::age::%{_id}%}
+                delete {plcnewfx::scale::%{_id}%}
+            else if {_age} is 4 or 8:
+                set {_phase} to {_age} / 4
+                set {_key} to {plcnewfx::key::%{_id}%}
+                set {_visual} to plcNewFxItem({_key}, {_phase})
+                set item of {_e} to {_visual}
+                set {_scale} to {plcnewfx::scale::%{_id}%} * (1 + {_phase} * 0.15)
+                set transformation scale of {_e} to vector({_scale}, {_scale}, {_scale})

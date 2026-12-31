@@ -1,0 +1,24 @@
+--- production/tag_guard.sk
++++ patched/tag_guard.sk
+@@ -119,15 +119,21 @@
+         if {_previous} is "ex_hazenoki":
+             execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='minecraft:firework_star']"
+             execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='minecraft:ghast_tear']"
++            execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='anime:skill/ex_hazenoki/r']"
++            execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='anime:skill/ex_hazenoki/g']"
+         if {_previous} is "ex_charles":
+             execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='minecraft:ink_sac']"
+             execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='minecraft:writable_book']"
++            execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='anime:skill/ex_charles/r']"
++            execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='anime:skill/ex_charles/g']"
+         if {_previous} is "ex_takaba":
+             execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='minecraft:cookie']"
+             execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='minecraft:glow_berries']"
+         if {_previous} is "ex_kirara":
+             execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='minecraft:nether_star']"
+             execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='minecraft:prismarine_crystals']"
++            execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='anime:skill/ex_kirara/r']"
++            execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='anime:skill/ex_kirara/g']"
+         if {_previous} is "ex_dhruv":
+             execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='minecraft:eye_of_ender']"
+             execute console command "minecraft:clear %{_u}% minecraft:carrot_on_a_stick[minecraft:item_model='minecraft:feather']"

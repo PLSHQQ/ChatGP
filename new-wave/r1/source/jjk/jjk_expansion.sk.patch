@@ -1,0 +1,330 @@
+--- production/jjk_expansion (1).sk
++++ patched/jjk_expansion (1).sk
+@@ -169,7 +169,8 @@
+     return false
+ 
+ # Активируем те же техники по ПКМ, что и через бинды.
+-function jexModel(id: text, key: text) :: text:
++# Preserve the original vanilla models as legacy migration aliases.
++function jexLegacyModel(id: text, key: text) :: text:
+     if {_id} is "ex_hazenoki":
+         if {_key} is "r":
+             return "minecraft:firework_star"
+@@ -229,6 +230,93 @@
+     if {_id} is "ex_miwa":
+         return "minecraft:iron_sword"
+     return "minecraft:netherite_sword"
++
++# Only these existing EX IDs are in the current visual release.
++function jexVisualFocus(id: text) :: boolean:
++    if {_id} is "ex_hazenoki" or "ex_charles" or "ex_kirara":
++        return true
++    return false
++
++function jexModel(id: text, key: text) :: text:
++    if jexVisualFocus({_id}) is true:
++        if {_key} is "r" or "g":
++            return "anime:skill/%{_id}%/%{_key}%"
++    return jexLegacyModel({_id}, {_key})
++
++# Require the exact generated title and ownership-lore marker for old tokens.
++# An ordinary rod, even with a matching vanilla model, is never migrated or destroyed.
++function jexVisualLegacyKey(i: item, id: text) :: text:
++    if jexVisualFocus({_id}) is false:
++        return ""
++    if {_i} is not carrot on a stick:
++        return ""
++    if name of {_i} is not set:
++        return ""
++    set {_m} to item model of {_i}
++    loop "r" and "g":
++        set {_k} to loop-value
++        if {_m} is jexLegacyModel({_id}, {_k}):
++            if uncolored name of {_i} is "Техника: %jexSkill({_id}, {_k})%":
++                loop lore of {_i}:
++                    if uncolored loop-value-2 is "JJK: %{_id}%/%{_k}%":
++                        return {_k}
++    return ""
++
++function jexVisualInfo(id: text, key: text) :: text:
++    if {_id} is "ex_hazenoki":
++        if {_key} is "r":
++            return "Взрыв зуба: 3 сердца, цель до 8 блоков. Мир не повреждается."
++        return "Обратная техника: лечит до 3 сердец себе."
++    if {_id} is "ex_charles":
++        if {_key} is "r":
++            return "Перо G: 2,5 сердца и метка чернил на 5 с. Цель до 6 блоков."
++        return "Предвидение: метка чернил нужна. Следующий удар этой цели в течение 2 с отменяется."
++    if {_id} is "ex_kirara":
++        if {_key} is "r":
++            return "Южный Крест: метка на 6 с, замедление на 1 с, до 8 блоков."
++        return "Одинаковая звезда: расходует свою метку и замедляет цель на 2 с."
++    return ""
++
++function jexVisualCost(id: text, key: text) :: number:
++    if jexVisualFocus({_id}) is false:
++        return 0
++    set {_short} to {_id}
++    replace first "ex_" in {_short} with ""
++    return aeCost("season:%{_short}%_%{_key}%")
++
++function jexVisualLore(id: text, key: text) :: texts:
++    return "&7ПКМ: применить технику", "&f%jexVisualInfo({_id}, {_key})%", "&bЭнергия: %jexVisualCost({_id}, {_key})%", "&8Адаптация PLCraft" and "&8JJK: %{_id}%/%{_key}%"
++
++# In-place upgrade preserves item count, slot and ownership metadata.
++# No periodic scanning: only existing ability entry points, the skill menu, and explicit item refresh.
++function jexMigrateVisualItems(p: player, id: text):
++    if jexVisualFocus({_id}) is false:
++        stop
++    if {tg::active::%uuid of {_p}%} is not {_id}:
++        stop
++    if scoreboard tags of {_p} does not contain {_id}:
++        stop
++    if jexAllowed({_p}, {_id}) is false:
++        stop
++    set {_updated} to jexMigrateVisualInventory({_p}'s inventory, {_id})
++
++# Actual player inventory operation, separated from the existing authorization gate.
++# Reuses the same exact token matcher. Only focus and exact IDs can reach this.
++function jexMigrateVisualInventory(inv: inventory, id: text) :: number:
++    if jexVisualFocus({_id}) is false:
++        return 0
++    set {_n} to 0
++    loop integers from 0 to 40:
++        set {_item} to slot loop-number of {_inv}
++        if {_item} is air:
++            continue
++        set {_key} to jexVisualLegacyKey({_item}, {_id})
++        if {_key} is not "":
++            set item model of {_item} to jexModel({_id}, {_key})
++            set lore of {_item} to jexVisualLore({_id}, {_key})
++            set slot loop-number of {_inv} to {_item}
++            add 1 to {_n}
++    return {_n}
+ 
+ function jexItemKey(i: item, id: text) :: text:
+     if {_i} is not carrot on a stick:
+@@ -239,7 +327,39 @@
+     if {_model} is jexModel({_id}, "g"):
+         if jexSkill({_id}, "g") is not "":
+             return "g"
++    if jexVisualFocus({_id}) is true:
++        return jexVisualLegacyKey({_i}, {_id})
+     return ""
++
++# Existing selection and explicit /jjkextra items call this only after active hero/root/points checks.
++function jexGiveVisualInventory(inv: inventory, id: text) :: number:
++    if jexVisualFocus({_id}) is false:
++        return 0
++    set {_updated} to jexMigrateVisualInventory({_inv}, {_id})
++    set {_keys::*} to "r" and "g"
++    loop all items in {_inv}:
++        set {_have} to jexItemKey(loop-item, {_id})
++        if {_have} is not "":
++            remove {_have} from {_keys::*}
++    set {_given} to 0
++    loop {_keys::*}:
++        set {_key} to loop-value
++        set {_label} to jexSkill({_id}, {_key})
++        if {_label} is "":
++            continue
++        set {_freeSlot} to -1
++        loop 36 times:
++            if slot (loop-number - 1) of {_inv} is air:
++                set {_freeSlot} to loop-number - 1
++                exit loop
++        if {_freeSlot} is -1:
++            return -1
++        set {_item} to carrot on a stick named "&dТехника: %{_label}%"
++        set lore of {_item} to jexVisualLore({_id}, {_key})
++        set item model of {_item} to jexModel({_id}, {_key})
++        set slot {_freeSlot} of {_inv} to {_item}
++        add 1 to {_given}
++    return {_given}
+ 
+ function jexGiveItems(p: player, id: text):
+     if {tg::active::%uuid of {_p}%} is not {_id}:
+@@ -247,6 +367,11 @@
+     if scoreboard tags of {_p} does not contain {_id}:
+         stop
+     if jexAllowed({_p}, {_id}) is false:
++        stop
++    if jexVisualFocus({_id}) is true:
++        set {_given} to jexGiveVisualInventory({_p}'s inventory, {_id})
++        if {_given} is -1:
++            send "&7Освободи место и используй /jjkextra items." to {_p}
+         stop
+     set {_keys::*} to "r" and "g"
+     loop all items in inventory of {_p}:
+@@ -279,6 +404,14 @@
+     jexCast(player, {_key})
+     wait 1 tick
+     delete {jex::click::%{_u}%}
++
++on drop with priority highest:
++    if event is cancelled:
++        stop
++    loop "ex_hazenoki", "ex_charles" and "ex_kirara":
++        if jexVisualLegacyKey(event-item, loop-value) is not "":
++            kill event-dropped item
++            stop
+ 
+ function jexSelect(p: player, id: text):
+     set {_new::*} to "ex_hazenoki", "ex_charles", "ex_takaba", "ex_kirara", "ex_dhruv", "ex_kurourushi", "ex_ranta" and "ex_jinichi"
+@@ -460,6 +593,17 @@
+     play sound {_s} at location of {_e}
+     execute console command "minecraft:execute at %uuid of {_e}% run minecraft:particle minecraft:%{_particle}% ~ ~1 ~ 0.45 0.35 0.45 0.06 18 normal"
+ 
++# Only reachable after the existing permission, energy and target checks.
++# If staged FX is off, preserve the original sound and particles unchanged.
++function jexVisualCastFx(p: player, id: text, key: text, target: entity, particle: text, s: text):
++    set {_short} to {_id}
++    replace first "ex_" in {_short} with ""
++    if plcNewJjkFx("%{_short}%_%{_key}%", location of {_p}, location of {_target}) is true:
++        play sound {_s} at location of {_target}
++    else:
++        jexEightFx({_target}, {_particle}, {_s})
++    plcNewJjkAnim({_p}, {_id}, {_key}, location of {_target})
++
+ function jexEightCast(p: player, id: text, key: text):
+     set {_u} to uuid of {_p}
+     if {plmode::session::%{_u}%} is not true:
+@@ -480,7 +624,7 @@
+                 stop
+             if aeUse({_p}, {_cost}) is false:
+                 stop
+-            jexEightFx({_p}, "heart", "block.amethyst_block.chime")
++            jexVisualCastFx({_p}, {_id}, {_key}, {_p}, "heart", "block.amethyst_block.chime")
+             heal {_p} by 3 hearts
+             send action bar "&aОбратная проклятая техника" to {_p}
+             stop
+@@ -504,7 +648,7 @@
+             if aeUse({_p}, {_cost}) is false:
+                 stop
+             set {jexEight::panel::%{_u}%} to now + 2 seconds
+-            jexEightFx({_p}, "enchant", "item.book.page_turn")
++            jexVisualCastFx({_p}, {_id}, {_key}, {_p}, "enchant", "item.book.page_turn")
+             send action bar "&bВиден следующий кадр: один удар отмеченной цели будет прочитан." to {_p}
+             stop
+     set {_range} to 8
+@@ -533,7 +677,7 @@
+     if aeUse({_p}, {_cost}) is false:
+         stop
+     if {_id} is "ex_kirara":
+-        jexEightFx({_target}, "end_rod", "block.amethyst_block.chime")
++        jexVisualCastFx({_p}, {_id}, {_key}, {_target}, "end_rod", "block.amethyst_block.chime")
+         if {_key} is "r":
+             set {jexEight::starTarget::%{_u}%} to {_tid}
+             set {jexEight::starTime::%{_u}%} to now + 6 seconds
+@@ -560,11 +704,11 @@
+     if {_id} is "ex_charles":
+         set {jexEight::inkTarget::%{_u}%} to {_tid}
+         set {jexEight::inkTime::%{_u}%} to now + 5 seconds
+-        jexEightFx({_target}, "squid_ink", "item.book.page_turn")
++        jexVisualCastFx({_p}, {_id}, {_key}, {_target}, "squid_ink", "item.book.page_turn")
+         jexSeasonHit({_p}, {_target}, 2.5, "charles_ink", {_label})
+         stop
+     if {_id} is "ex_hazenoki":
+-        jexEightFx({_target}, "explosion", "entity.generic.explode")
++        jexVisualCastFx({_p}, {_id}, {_key}, {_target}, "explosion", "entity.generic.explode")
+         jexSeasonHit({_p}, {_target}, 3, "hazenoki_tooth", {_label})
+         stop
+     if {_id} is "ex_kurourushi":
+@@ -686,6 +830,7 @@
+         stop
+     set {_newSeason::*} to "ex_hazenoki", "ex_charles", "ex_takaba", "ex_kirara", "ex_dhruv", "ex_kurourushi", "ex_ranta" and "ex_jinichi"
+     if {_newSeason::*} contains {_id}:
++        jexMigrateVisualItems({_p}, {_id})
+         jexEightCast({_p}, {_id}, {_key})
+         stop
+     if {_id} is "ex_shoko":
+@@ -930,7 +1075,7 @@
+     loop all players:
+         jexMiwaClear(loop-player)
+ 
+-function jexOpen(p: player):
++function jexBuildMenu(p: player) :: inventory:
+     set {_inv} to chest inventory with 4 rows named "&5JJK - НОВЫЕ МАГИ"
+     set {_ids::*} to jexIds()
+     set {_slot} to 9
+@@ -944,23 +1089,46 @@
+             set {_i} to enchanted book named "&a%{_n}%" with lore "&7R: %{_r}%" and "&7G: %{_g}%" and "&eВыбрать"
+         else:
+             set {_i} to gray dye named "&7%{_n}%" with lore "&cНужно %jexNeed({_id})% очков"
++        if jexVisualFocus({_id}) is true:
++            set item model of {_i} to "anime:hero/%{_id}%"
++            if jexAllowed({_p}, {_id}) is true:
++                set lore of {_i} to "&7R: %{_r}%" and "&7G: %{_g}%" and "&fПорог: %jexNeed({_id})% очков (не списываются)" and "&8Адаптация PLCraft" and "&eВыбрать"
++            else:
++                set lore of {_i} to "&7R: %{_r}%" and "&7G: %{_g}%" and "&cНужно %jexNeed({_id})% очков (не списываются)"
+         set slot {_slot} of {_inv} to {_i}
+     set slot 31 of {_inv} to arrow named "&eНазад"
+-    open {_inv} to {_p}
+-
+-function jexOpenSkills(p: player):
+-    set {_id} to {tg::active::%uuid of {_p}%}
+-    if {_id} is not set:
+-        stop
++    return {_inv}
++
++function jexOpen(p: player):
++    set {_menu} to jexBuildMenu({_p})
++    open {_menu} to {_p}
++
++function jexBuildSkills(id: text) :: inventory:
+     set {_inv} to chest inventory with 3 rows named "&5JJK - НОВЫЕ ТЕХНИКИ"
+     set {_r} to jexSkill({_id}, "r")
+     set {_g} to jexSkill({_id}, "g")
+     if {_r} is not "":
+-        set slot 11 of {_inv} to amethyst shard named "&d[R] %{_r}%" with lore "&7Нажми для инструкции"
++        set {_ri} to amethyst shard named "&d[R] %{_r}%" with lore "&7Нажми для инструкции"
++        if jexVisualFocus({_id}) is true:
++            set item model of {_ri} to jexModel({_id}, "r")
++            set lore of {_ri} to jexVisualLore({_id}, "r")
++        set slot 11 of {_inv} to {_ri}
+     if {_g} is not "":
+-        set slot 15 of {_inv} to amethyst shard named "&d[G] %{_g}%" with lore "&7Нажми для инструкции"
++        set {_gi} to amethyst shard named "&d[G] %{_g}%" with lore "&7Нажми для инструкции"
++        if jexVisualFocus({_id}) is true:
++            set item model of {_gi} to jexModel({_id}, "g")
++            set lore of {_gi} to jexVisualLore({_id}, "g")
++        set slot 15 of {_inv} to {_gi}
+     set slot 22 of {_inv} to arrow named "&eНазад"
+-    open {_inv} to {_p}
++    return {_inv}
++
++function jexOpenSkills(p: player):
++    set {_id} to {tg::active::%uuid of {_p}%}
++    if {_id} is not set:
++        stop
++    jexMigrateVisualItems({_p}, {_id})
++    set {_menu} to jexBuildSkills({_id})
++    open {_menu} to {_p}
+ 
+ command /jjkextra [<text>]:
+     executable by: players
+@@ -993,10 +1161,24 @@
+             stop
+         if {_slot} is 11:
+             close player's inventory
++            set {_hero} to {tg::active::%uuid of player%}
++            if jexVisualFocus({_hero}) is true:
++                set {_skillTitle} to jexSkill({_hero}, "r")
++                set {_skillCost} to jexVisualCost({_hero}, "r")
++                set {_skillInfo} to jexVisualInfo({_hero}, "r")
++                send "&d%{_skillTitle}% &7· Энергия: %{_skillCost}%"
++                send "&f%{_skillInfo}%"
+             send "&7Возьми предмет этой техники и нажми ПКМ. Восстановить предметы: /jjkextra items." to player
+             stop
+         if {_slot} is 15:
+             close player's inventory
++            set {_hero} to {tg::active::%uuid of player%}
++            if jexVisualFocus({_hero}) is true:
++                set {_skillTitle} to jexSkill({_hero}, "g")
++                set {_skillCost} to jexVisualCost({_hero}, "g")
++                set {_skillInfo} to jexVisualInfo({_hero}, "g")
++                send "&d%{_skillTitle}% &7· Энергия: %{_skillCost}%"
++                send "&f%{_skillInfo}%"
+             send "&7Возьми предмет этой техники и нажми ПКМ. Восстановить предметы: /jjkextra items." to player
+             stop
+     if name of event-inventory is "&5JJK - НОВЫЕ МАГИ":

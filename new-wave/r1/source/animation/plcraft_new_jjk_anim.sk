@@ -1,0 +1,85 @@
+# PLCraft New JJK props. VISUAL ONLY. Caller must already authorize and debit the real ability.
+# Existing hero IDs, energy, effects and controls remain untouched.
+# One bounded, non-persistent ItemDisplay per casting owner. No commands exposed.
+options:
+    plc-new-jjk-anim-enabled: false
+
+function plcNewJjkAnimCleanup(p: player):
+    set {_old} to metadata tag "plc-new-jjk-actor" of {_p}
+    if {_old} is set:
+        if scoreboard tags of {_old} contains "plc_newanim_jjk":
+            kill {_old}
+    delete metadata tag "plc-new-jjk-actor" of {_p}
+function plcNewJjkAnim(p: player, k: text, a: text, l: location):
+    if {@plc-new-jjk-anim-enabled} is not true:
+        stop
+    if {_k} is "ex_hazenoki" or "ex_charles" or "ex_kirara":
+        set {_heroValid} to true
+    if {_heroValid} is not true:
+        stop
+    if {_a} is "r" or "g":
+        set {_actionValid} to true
+    if {_actionValid} is not true:
+        stop
+    if {_p} is not online:
+        stop
+    if {_p} is dead:
+        stop
+    if {tg::active::%uuid of {_p}%} is not {_k}:
+        stop
+    if world of {_l} is not world of {_p}:
+        stop
+    if distance between {_l} and location of {_p} > 32:
+        stop
+    # Cosmetics do not force-load an unloaded target chunk.
+    if chunk at {_l} is not loaded:
+        stop
+    plcNewJjkAnimCleanup({_p})
+    set {_world} to world of {_p}
+    set {_where} to {_l}
+    add 1.15 to y-coordinate of {_where}
+    set pitch of {_where} to 0
+    set yaw of {_where} to yaw of {_p}
+    spawn an item display at {_where}
+    set {_scene} to last spawned entity
+    if {_scene} is not set:
+        stop
+    add "plc_newanim_jjk" to scoreboard tags of {_scene}
+    prevent {_scene} from persisting
+    set metadata tag "plc-new-jjk-actor" of {_p} to {_scene}
+    set billboard of {_scene} to fixed
+    set sky light override of {_scene} to 15
+    set block light override of {_scene} to 15
+    set view range of {_scene} to 0.6
+    set transformation scale of {_scene} to vector(1.7, 1.7, 1.7)
+    loop 10 times:
+        if {_p} is not online:
+            exit loop
+        if {_p} is dead:
+            exit loop
+        if world of {_p} is not {_world}:
+            exit loop
+        if {tg::active::%uuid of {_p}%} is not {_k}:
+            exit loop
+        if metadata tag "plc-new-jjk-actor" of {_p} is not {_scene}:
+            exit loop
+        if {_scene} is dead:
+            exit loop
+        set {_f} to loop-number - 1
+        set {_item} to paper
+        set item model of {_item} to "plcraft_newanim:jjk/%{_k}%/%{_a}%_0%{_f}%"
+        set the item inside of {_scene} to {_item}
+        # 10 distinct frames, 20 tick total. No permanent empty display or particles.
+        wait 2 ticks
+    if {_scene} is not dead:
+        if scoreboard tags of {_scene} contains "plc_newanim_jjk":
+            kill {_scene}
+    if metadata tag "plc-new-jjk-actor" of {_p} is {_scene}:
+        delete metadata tag "plc-new-jjk-actor" of {_p}
+on quit:
+    plcNewJjkAnimCleanup(player)
+on death of player:
+    plcNewJjkAnimCleanup(victim)
+on unload:
+    loop all players:
+        plcNewJjkAnimCleanup(loop-player)

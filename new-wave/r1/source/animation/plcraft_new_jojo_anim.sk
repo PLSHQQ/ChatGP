@@ -1,0 +1,40 @@
+# PLCraft JoJo visual-only successful-cast receipt. Native owner jj_o + exact display family.
+# Default datapack #enabled pna_cfg=0 until client resource pack deploy/verification.
+function plcNewJoAnim(p: player, k: text):
+    if {_p} is not online:
+        stop
+    if {_p} is dead:
+        stop
+    if scoreboard tags of {_p} does not contain "jj_st":
+        stop
+    if {_k} is "rope_bind":
+        set {_id} to 706
+        set {_state} to 3
+    else if {_k} is "rope_glide":
+        set {_id} to 706
+        set {_state} to 4
+    else if {_k} is "rope_release":
+        set {_id} to 706
+        set {_state} to 5
+    else if {_k} is "sound_record":
+        set {_id} to 707
+        set {_state} to 5
+    else if {_k} is "sound_mark":
+        set {_id} to 707
+        set {_state} to 3
+    else if {_k} is "sound_release":
+        set {_id} to 707
+        set {_state} to 4
+    else if {_k} is "heat_touch":
+        set {_id} to 803
+        set {_state} to 3
+    else if {_k} is "heat_charge":
+        set {_id} to 803
+        set {_state} to 4
+    else if {_k} is "heat_release":
+        set {_id} to 803
+        set {_state} to 4
+    else:
+        stop
+    # Called only by successful, checked existing ability path. Matching stand actor and owner score required again.
+    execute console command "minecraft:execute if score #enabled pna_cfg matches 1 at %uuid of {_p}% as @e[type=minecraft:item_display,tag=plc_newanim_jo,tag=pna_%{_id}%,tag=jj_stand,distance=..8] if score @s jj_o = %name of {_p}% jj_o run function plc_newanim:cast/%{_id}%_%{_state}%"

@@ -1,0 +1,581 @@
+# PLCraft canon extension: 706 / 707 / 803 only. Existing IDs and unlock routes.
+# Full exact item tuples are inserted by build.py from the real deployed kits.
+# No grants, inventory mutation, new health rules or persistent progression.
+# Native owner/permissions/claim/energy checks are reused rather than copied.
+function plcNewJoId(k: text) :: number:
+    if {_k} is "rope_bind":
+        return 706
+    if {_k} is "rope_glide":
+        return 706
+    if {_k} is "rope_release":
+        return 706
+    if {_k} is "sound_record":
+        return 707
+    if {_k} is "sound_mark":
+        return 707
+    if {_k} is "sound_release":
+        return 707
+    if {_k} is "heat_touch":
+        return 803
+    if {_k} is "heat_charge":
+        return 803
+    if {_k} is "heat_release":
+        return 803
+    return 0
+function plcNewJoAction(k: text) :: text:
+    if {_k} is "rope_bind":
+        return "beam"
+    if {_k} is "rope_glide":
+        return "blast"
+    if {_k} is "rope_release":
+        return "buff"
+    if {_k} is "sound_record":
+        return "freeze"
+    if {_k} is "sound_mark":
+        return "wither"
+    if {_k} is "sound_release":
+        return "barrage"
+    if {_k} is "heat_touch":
+        return "burn"
+    if {_k} is "heat_charge":
+        return "blast"
+    if {_k} is "heat_release":
+        return "wave"
+    return ""
+function plcNewJoAnchor(k: text) :: text:
+    if {_k} is "rope_bind":
+        return "anime:ability/jj/stand_c2b397851"
+    if {_k} is "rope_glide":
+        return "anime:ability/jj/stand_c2b397851"
+    if {_k} is "rope_release":
+        return "anime:ability/jj/stand_c2b397851"
+    if {_k} is "sound_record":
+        return "anime:ability/jj/stand_83dde56e6"
+    if {_k} is "sound_mark":
+        return "anime:ability/jj/stand_83dde56e6"
+    if {_k} is "sound_release":
+        return "anime:ability/jj/stand_83dde56e6"
+    if {_k} is "heat_touch":
+        return "anime:ability/jj/stand_0b504980c"
+    if {_k} is "heat_charge":
+        return "anime:ability/jj/stand_0b504980c"
+    if {_k} is "heat_release":
+        return "anime:ability/jj/stand_0b504980c"
+    return ""
+function plcNewJoModel(k: text) :: text:
+    if {_k} is "rope_bind":
+        return "anime:ability/jj/beam_0ffc4961f"
+    if {_k} is "rope_glide":
+        return "anime:ability/jj/blast_9672b8bbc"
+    if {_k} is "rope_release":
+        return "anime:ability/jj/buff_8e3eda8b3"
+    if {_k} is "sound_record":
+        return "anime:ability/jj/freeze_bca5748f1"
+    if {_k} is "sound_mark":
+        return "anime:ability/jj/wither_ad6ba515c"
+    if {_k} is "sound_release":
+        return "anime:ability/jj/barrage_5235c28d2"
+    if {_k} is "heat_touch":
+        return "anime:ability/jj/burn_54bca57d2"
+    if {_k} is "heat_charge":
+        return "anime:ability/jj/blast_b0aac5e2b"
+    if {_k} is "heat_release":
+        return "anime:ability/jj/wave_429798a55"
+    return ""
+function plcNewJoKey(m:text) :: text:
+    if {_m} is "anime:ability/jj/beam_0ffc4961f":
+        return "rope_bind"
+    if {_m} is "anime:ability/jj/blast_9672b8bbc":
+        return "rope_glide"
+    if {_m} is "anime:ability/jj/buff_8e3eda8b3":
+        return "rope_release"
+    if {_m} is "anime:ability/jj/freeze_bca5748f1":
+        return "sound_record"
+    if {_m} is "anime:ability/jj/wither_ad6ba515c":
+        return "sound_mark"
+    if {_m} is "anime:ability/jj/barrage_5235c28d2":
+        return "sound_release"
+    if {_m} is "anime:ability/jj/burn_54bca57d2":
+        return "heat_touch"
+    if {_m} is "anime:ability/jj/blast_b0aac5e2b":
+        return "heat_charge"
+    if {_m} is "anime:ability/jj/wave_429798a55":
+        return "heat_release"
+    return ""
+
+function plcNewJoClear(p: player):
+    loop "plc-nj-rope", "plc-nj-rope-born", "plc-nj-sound-born", "plc-nj-sound-mark", "plc-nj-heat", "plc-nj-heat-born", "plc-nj-heat-count", "plc-nj-claim-pending" and "plc-nj-input":
+        delete metadata tag loop-value of {_p}
+    loop scoreboard tags of {_p}:
+        if loop-value starts with "plc_nj_" or "plc_njc_" or "plc_njo_":
+            remove loop-value from scoreboard tags of {_p}
+
+function plcNewJoReady(p: player, k: text) :: boolean:
+    set {_id} to plcNewJoId({_k})
+    if {_id} <= 0:
+        return false
+    if plcRawReady({_p}, {_id}) is false:
+        return false
+    # Do not let old mixed numeric kits act as each other's summon anchor.
+    loop all items in inventory of {_p}:
+        if loop-item is warped fungus on a stick:
+            set {_other} to plcScNumericItem(loop-item)
+            if {_other} is set:
+                if {_other} is not {_id}:
+                    return false
+    return plcAbilityAllowed({_p}, "jj:a/%plcNewJoAction({_k})%")
+
+function plcNewJoEnergy(p: player, k: text) :: boolean:
+    return aeUse({_p}, "jj:a/%plcNewJoAction({_k})%")
+
+function plcNewJoAim(p: player, r: number) :: living entity:
+    set {_t} to targeted living entity of {_p} with ray size of 0.4
+    if {_t} is not living entity:
+        stop
+    if plcKqTarget({_p}, {_t}) is false:
+        stop
+    if distance between {_p} and {_t} > {_r}:
+        stop
+    if {_p} has no line of sight to {_t}:
+        stop
+    if plcP3Path(eye location of {_p}, eye location of {_t}) is false:
+        stop
+    return {_t}
+
+function plcNewJoMarkedTarget(p: player, e: living entity, r: number) :: boolean:
+    if {_e} is not living entity:
+        return false
+    if plcKqTarget({_p}, {_e}) is false:
+        return false
+    if distance between {_p} and {_e} > {_r}:
+        return false
+    if {_p} has no line of sight to {_e}:
+        return false
+    return plcP3Path(eye location of {_p}, eye location of {_e})
+
+# The rope is a temporary anchor attached to a real solid block. No phantom blocks.
+function plcNewJoRopeAnchor(p: player) :: location:
+    set {_b} to targeted block of {_p}
+    if {_b} is not a block:
+        stop
+    if {_b} is not solid:
+        stop
+    set {_a} to location of {_b}
+    set {_a} to {_a} offset by vector(0.5, 0.5, 0.5)
+    if distance between eye location of {_p} and {_a} > 8:
+        stop
+    if chunk at {_a} is not loaded:
+        stop
+    if plcKqSafe({_a}) is false:
+        stop
+    # Stop before entering the solid anchor; require the entire approach visible.
+    set {_v} to vector between eye location of {_p} and {_a}
+    set {_r} to vector length of {_v}
+    if {_r} < 1.5:
+        stop
+    set vector length of {_v} to ({_r} - 1)
+    set {_edge} to eye location of {_p} offset by {_v}
+    if plcP3Path(eye location of {_p}, {_edge}) is false:
+        stop
+    return {_a}
+
+function plcNewJoRopeLive(p: player) :: boolean:
+    set {_a} to metadata tag "plc-nj-rope" of {_p}
+    set {_born} to metadata tag "plc-nj-rope-born" of {_p}
+    if {_a} is not location:
+        return false
+    if {_born} is not set:
+        return false
+    if difference between now and {_born} > 10 seconds:
+        return false
+    if world of {_a} is not world of {_p}:
+        return false
+    if distance between {_a} and {_p} > 8:
+        return false
+    if chunk at {_a} is not loaded:
+        return false
+    if block at {_a} is not solid:
+        return false
+    return plcKqSafe({_a})
+
+# Grounded travel, horizontally along the attached rope; every half block checks
+# the existing region guard, floor, head space, loaded chunk and target position.
+function plcNewJoRopeDest(p: player) :: location:
+    if plcNewJoRopeLive({_p}) is false:
+        stop
+    set {_a} to metadata tag "plc-nj-rope" of {_p}
+    set {_from} to location of {_p}
+    set {_flat} to {_a} offset by vector(0, y-coordinate of {_from} - y-coordinate of {_a}, 0)
+    set {_v} to vector between {_from} and {_flat}
+    set {_r} to vector length of {_v}
+    if {_r} <= 2:
+        stop
+    set {_max} to floor(min({_r} - 1.5, 5) * 2)
+    loop {_max} times:
+        set vector length of {_v} to loop-number * 0.5
+        set {_step} to {_from} offset by {_v}
+        if plcSpacePath({_step}) is false:
+            stop loop
+        set {_end} to {_step}
+    if {_end} is not set:
+        stop
+    if distance between {_from} and {_end} < 1:
+        stop
+    set yaw of {_end} to yaw of {_from}
+    set pitch of {_end} to pitch of {_from}
+    return {_end}
+
+function plcNewJoSoundLive(p: player) :: boolean:
+    set {_born} to metadata tag "plc-nj-sound-born" of {_p}
+    if {_born} is not set:
+        return false
+    if difference between now and {_born} > 8 seconds:
+        return false
+    return true
+
+function plcNewJoHeatLive(p: player) :: boolean:
+    set {_born} to metadata tag "plc-nj-heat-born" of {_p}
+    if {_born} is not set:
+        return false
+    if difference between now and {_born} > 10 seconds:
+        return false
+    set {_t} to metadata tag "plc-nj-heat" of {_p}
+    if {_t} is not living entity:
+        return false
+    return plcNewJoMarkedTarget({_p}, {_t}, 5)
+
+function plcNewJoFxSuccess(p: player, k: text, a: location, b: location):
+    plcNewJoFx({_k}, {_a}, {_b})
+    plcNewJoAnim({_p}, {_k})
+
+function plcNewJoCast(p: player, k: text):
+    if plcNewJoReady({_p}, {_k}) is false:
+        stop
+    set {_last} to metadata tag "plc-nj-input" of {_p}
+    if {_last} is set:
+        if difference between now and {_last} < 3 ticks:
+            stop
+    set metadata tag "plc-nj-input" of {_p} to now
+    if {_k} is "rope_bind":
+        set {_a} to plcNewJoRopeAnchor({_p})
+        if {_a} is not set:
+            send action bar "&eO! Lonesome Me &7· Направь аркан на видимый твёрдый блок в пределах 8 блоков." to {_p}
+            stop
+        if plcNewJoEnergy({_p}, {_k}) is false:
+            stop
+        set metadata tag "plc-nj-rope" of {_p} to {_a}
+        set metadata tag "plc-nj-rope-born" of {_p} to now
+        plcNewJoFxSuccess({_p}, {_k}, eye location of {_p}, {_a})
+        send action bar "&eO! Lonesome Me &7· Аркан закреплён на 10 с." to {_p}
+        stop
+    if {_k} is "rope_glide":
+        set {_end} to plcNewJoRopeDest({_p})
+        if {_end} is not set:
+            send action bar "&eO! Lonesome Me &7· Нет свободного пути вдоль закреплённого аркана." to {_p}
+            stop
+        if plcNewJoEnergy({_p}, {_k}) is false:
+            stop
+        set {_from} to eye location of {_p}
+        teleport {_p} to {_end}
+        if distance between location of {_p} and {_end} > 1:
+            stop
+        plcNewJoFxSuccess({_p}, {_k}, {_from}, eye location of {_p})
+        send action bar "&eO! Lonesome Me &7· Скольжение завершено, аркан снят." to {_p}
+        stop
+    if {_k} is "rope_release":
+        if plcNewJoRopeLive({_p}) is false:
+            send action bar "&eO! Lonesome Me &7· Сначала закрепи аркан." to {_p}
+            stop
+        set {_t} to plcNewJoAim({_p}, 4)
+        if {_t} is not set:
+            delete metadata tag "plc-nj-rope" of {_p}
+            delete metadata tag "plc-nj-rope-born" of {_p}
+            send action bar "&eO! Lonesome Me &7· Аркан отозван." to {_p}
+            stop
+        if plcNewJoEnergy({_p}, {_k}) is false:
+            stop
+        delete metadata tag "plc-nj-rope" of {_p}
+        delete metadata tag "plc-nj-rope-born" of {_p}
+        plcNewJoFxSuccess({_p}, {_k}, eye location of {_p}, eye location of {_t})
+        plcKqHurt({_p}, {_t}, 2.5)
+        stop
+    if {_k} is "sound_record":
+        # The source is the cast itself (an audible, deliberate tap), not player microphone data.
+        if plcNewJoSoundLive({_p}) is true:
+            send action bar "&bIn a Silent Way &7· Звук уже записан." to {_p}
+            stop
+        if plcNewJoEnergy({_p}, {_k}) is false:
+            stop
+        set metadata tag "plc-nj-sound-born" of {_p} to now
+        delete metadata tag "plc-nj-sound-mark" of {_p}
+        plcNewJoFxSuccess({_p}, {_k}, location of {_p}, eye location of {_p})
+        send action bar "&bIn a Silent Way &7· Записан один звук. Нанеси метку в течение 8 с." to {_p}
+        stop
+    if {_k} is "sound_mark":
+        if plcNewJoSoundLive({_p}) is false:
+            send action bar "&bIn a Silent Way &7· Сначала запиши звук." to {_p}
+            stop
+        if metadata tag "plc-nj-sound-mark" of {_p} is set:
+            stop
+        set {_t} to plcNewJoAim({_p}, 6)
+        if {_t} is not set:
+            stop
+        if plcNewJoEnergy({_p}, {_k}) is false:
+            stop
+        set metadata tag "plc-nj-sound-mark" of {_p} to {_t}
+        plcNewJoFxSuccess({_p}, {_k}, eye location of {_p}, eye location of {_t})
+        send action bar "&bIn a Silent Way &7· Звуковая метка нанесена." to {_p}
+        stop
+    if {_k} is "sound_release":
+        if plcNewJoSoundLive({_p}) is false:
+            stop
+        set {_t} to metadata tag "plc-nj-sound-mark" of {_p}
+        if {_t} is not living entity:
+            stop
+        if plcNewJoMarkedTarget({_p}, {_t}, 8) is false:
+            stop
+        if plcNewJoEnergy({_p}, {_k}) is false:
+            stop
+        delete metadata tag "plc-nj-sound-mark" of {_p}
+        delete metadata tag "plc-nj-sound-born" of {_p}
+        plcNewJoFxSuccess({_p}, {_k}, eye location of {_p}, eye location of {_t})
+        plcKqHurt({_p}, {_t}, 4)
+        stop
+    if {_k} is "heat_touch":
+        set {_t} to plcNewJoAim({_p}, 2.5)
+        if {_t} is not set:
+            stop
+        if plcNewJoHeatLive({_p}) is true:
+            send action bar "&cSpeed King &7· Тепло уже накоплено на цели." to {_p}
+            stop
+        if plcNewJoEnergy({_p}, {_k}) is false:
+            stop
+        set metadata tag "plc-nj-heat" of {_p} to {_t}
+        set metadata tag "plc-nj-heat-born" of {_p} to now
+        set metadata tag "plc-nj-heat-count" of {_p} to 1
+        plcNewJoFxSuccess({_p}, {_k}, eye location of {_p}, eye location of {_t})
+        send action bar "&cSpeed King &7· Контактный нагрев 1/3, действует 10 с." to {_p}
+        stop
+    if {_k} is "heat_charge":
+        if plcNewJoHeatLive({_p}) is false:
+            stop
+        set {_t} to metadata tag "plc-nj-heat" of {_p}
+        if plcNewJoAim({_p}, 2.5) is not {_t}:
+            send action bar "&cSpeed King &7· Накопление требует контакта с той же целью." to {_p}
+            stop
+        set {_n} to metadata tag "plc-nj-heat-count" of {_p} ? 0
+        if {_n} >= 3:
+            stop
+        if plcNewJoEnergy({_p}, {_k}) is false:
+            stop
+        add 1 to {_n}
+        set metadata tag "plc-nj-heat-count" of {_p} to {_n}
+        plcNewJoFxSuccess({_p}, {_k}, eye location of {_p}, eye location of {_t})
+        send action bar "&cSpeed King &7· Контактный нагрев %{_n}%/3." to {_p}
+        stop
+    if {_k} is "heat_release":
+        if plcNewJoHeatLive({_p}) is false:
+            stop
+        set {_t} to metadata tag "plc-nj-heat" of {_p}
+        set {_n} to metadata tag "plc-nj-heat-count" of {_p} ? 0
+        if {_n} < 1:
+            stop
+        if {_n} > 3:
+            stop
+        if plcNewJoEnergy({_p}, {_k}) is false:
+            stop
+        loop "plc-nj-heat", "plc-nj-heat-born" and "plc-nj-heat-count":
+            delete metadata tag loop-value of {_p}
+        plcNewJoFxSuccess({_p}, {_k}, eye location of {_p}, eye location of {_t})
+        plcKqHurt({_p}, {_t}, (1 + {_n}))
+
+# Physical event and native dispatcher receipt share the exact same proof path.
+function plcNewJoRequest(p: player, k: text):
+    if plcNewJoReady({_p}, {_k}) is false:
+        stop
+    set {_m} to plcNewJoModel({_k})
+    if item model of tool of {_p} is not {_m}:
+        stop
+    set {_proof} to plcRawBegin({_p}, plcNewJoId({_k}), {_m}, plcNewJoAction({_k}), plcNewJoAnchor({_k}), true)
+    if {_proof} is "":
+        stop
+    # Verify an ACTUAL owner-assigned display of this exact native stand family.
+    # The companion animation overlay tags legacy fallback and animated actors.
+    set {_id} to plcNewJoId({_k})
+    set {_ownerTag} to "plc_njo_%{_proof}%"
+    execute console command "minecraft:execute at %uuid of {_p}% as @e[type=!minecraft:player,tag=jj_stand,tag=plc_newstand_%{_id}%,distance=..8] if score @s jj_o = %name of {_p}% jj_o run minecraft:tag %uuid of {_p}% add %{_ownerTag}%"
+    wait 2 ticks
+    set {_actor} to false
+    if scoreboard tags of {_p} contains {_ownerTag}:
+        set {_actor} to true
+    remove {_ownerTag} from scoreboard tags of {_p}
+    if plcRawFinish({_p}, {_proof}) is false:
+        stop
+    if {_actor} is false:
+        send action bar "&7Отзови этот стенд и призови его вновь, чтобы обновить привязку." to {_p}
+        stop
+    plcNewJoCast({_p}, {_k})
+
+on right click with warped fungus on a stick with priority lowest:
+    set {_m} to item model of event-item
+    set {_k} to plcNewJoKey({_m})
+    if {_k} is "":
+        stop
+    cancel event
+    if item model of player's tool is not {_m}:
+        stop
+    plcNewJoRequest(player, {_k})
+
+# Exact developer-owned receipt tags, not arbitrary player text; always removed
+# before attempting a cast. The raw proof and input debounce prevent duplicates.
+every 2 ticks:
+    loop all players:
+        set {_p} to loop-player
+        loop scoreboard tags of {_p}:
+            if loop-value-2 starts with "plc_nj_":
+                set {_k} to loop-value-2
+                remove loop-value-2 from scoreboard tags of {_p}
+                replace first "plc_nj_" with "" in {_k}
+                if plcNewJoId({_k}) > 0:
+                    plcNewJoRequest({_p}, {_k})
+
+# Volatile casting state is cleared on leave/death/reload/teleport and if owner,
+# equipped ID, session, protection, or summon state changes. No persistent tags.
+on join:
+    plcNewJoClear(player)
+on quit:
+    plcNewJoClear(player)
+on death of player:
+    plcNewJoClear(victim)
+on teleport:
+    plcNewJoClear(player)
+on load:
+    loop all players:
+        plcNewJoClear(loop-player)
+on unload:
+    loop all players:
+        plcNewJoClear(loop-player)
+every 10 ticks:
+    loop all players:
+        if metadata tag "plc-nj-rope-born" of loop-player is set:
+            if plcRawReady(loop-player, 706) is false:
+                plcNewJoClear(loop-player)
+            else if plcNewJoRopeLive(loop-player) is false:
+                plcNewJoClear(loop-player)
+        if metadata tag "plc-nj-sound-born" of loop-player is set:
+            if plcRawReady(loop-player, 707) is false:
+                plcNewJoClear(loop-player)
+            else if plcNewJoSoundLive(loop-player) is false:
+                plcNewJoClear(loop-player)
+        if metadata tag "plc-nj-heat-born" of loop-player is set:
+            if plcRawReady(loop-player, 803) is false:
+                plcNewJoClear(loop-player)
+            else if plcNewJoHeatLive(loop-player) is false:
+                plcNewJoClear(loop-player)
+
+# Selection via the *existing* player-side numeric menu dispatcher, never a
+# privileged console grant. Only empty-character state can enter this new route.
+# Previously earned kits, forms, collections and every chance remain unchanged.
+# REAL menu_m dispatcher wasn't accessible in the live audit. Owner requested
+# hard hold until that entitlement path is verified. No config/tag toggles.
+function plcNewJoAcquireVerified() :: boolean:
+    return false
+
+function plcNewJoGuideSelect(p: player, id: number):
+    if plcNewJoAcquireVerified() is false:
+        send "&7Карточка готова для существующих владельцев. Новый прямой выбор пока закрыт: проверяются правила исходной выдачи." to {_p}
+        stop
+    if {_id} is not 706 or 707 or 803:
+        stop
+    set {_u} to uuid of {_p}
+    if {_p} is not online:
+        stop
+    if {_p} is dead:
+        stop
+    if {plmode::session::%{_u}%} is not true:
+        send "&cСначала войди на сервер." to {_p}
+        stop
+    if gamemode of {_p} is not survival or adventure:
+        stop
+    if {protocolb::active} is true:
+        stop
+    if {duel::active} is true:
+        if "%{_u}%" is {duel::a} or {duel::b}:
+            stop
+    if {_p} is not op:
+        if plcMode({_p}) is not "jojo":
+            if devPts({_p}) < 20:
+                send "&7Сначала выбери JoJo в /режим или достигни 20 очков." to {_p}
+                stop
+    if ({tg::active::%{_u}%} ? "") is not "" or "jojo":
+        send "&cСначала сними текущего JJK-героя обычным способом." to {_p}
+        stop
+    if ({jojo::stand::%{_u}%} ? "") is not "":
+        send "&cУ тебя уже есть стенд. Новый не заменяет полученный автоматически." to {_p}
+        stop
+    if ({tagguard::stand::%{_u}%} ? "") is not "":
+        send "&cУ тебя уже есть стенд. Новый не заменяет полученный автоматически." to {_p}
+        stop
+    if ({pqr::form::%{_u}%} ? "") is not "":
+        stop
+    if scoreboard tags of {_p} contains "jj_st" or "phz_on":
+        stop
+    # Conservatively refuse if any occupied rod slot could be a legacy kit.
+    # No clearing, dropping or rebuilding other players' inventory.
+    loop 41 times:
+        set {_it} to slot (loop-number - 1) of {_p}'s inventory
+        if {_it} is warped fungus on a stick or carrot on a stick:
+            send "&cВ инвентаре есть прежний предмет техники. Новый набор не выдаётся поверх старого." to {_p}
+            stop
+    set {_free} to 0
+    loop 36 times:
+        if slot (loop-number - 1) of {_p}'s inventory is air:
+            add 1 to {_free}
+    if {_free} < 4:
+        send "&cОсвободи четыре обычных слота инвентаря." to {_p}
+        stop
+    if metadata tag "plc-nj-claim-pending" of {_p} is set:
+        stop
+    set {_nonce} to "%random integer between 100000000 and 2147483647%"
+    set metadata tag "plc-nj-claim-pending" of {_p} to {_nonce}
+    close inventory of {_p}
+    execute {_p} command "trigger jjall set %{_id}%"
+    wait 8 ticks
+    if {_p} is not online:
+        stop
+    if metadata tag "plc-nj-claim-pending" of {_p} is not {_nonce}:
+        stop
+    if plcScHasNumeric({_p}, {_id}) is false:
+        delete metadata tag "plc-nj-claim-pending" of {_p}
+        send "&7Существующий игровой маршрут не подтвердил выдачу. Повторно ничего не выдаю." to {_p}
+        stop
+    # The Bukkit player command path may not produce a preprocess event. Verify
+    # exact native stand token before marking the *existing* active/history state.
+    if {_id} is 706:
+        set {_model} to plcNewJoAnchor("rope_bind")
+    else if {_id} is 707:
+        set {_model} to plcNewJoAnchor("sound_record")
+    else:
+        set {_model} to plcNewJoAnchor("heat_touch")
+    set {_tag} to "plc_njc_%{_nonce}%"
+    loop "hotbar.*", "inventory.*" and "weapon.offhand":
+        execute console command "minecraft:execute as %{_u}% if items entity @s %loop-value% minecraft:warped_fungus_on_a_stick[minecraft:item_model=""%{_model}%"",minecraft:custom_data~{jj:1b,a:'stand',sid:%{_id}%}] run minecraft:tag @s add %{_tag}%"
+    wait 2 ticks
+    set {_ok} to false
+    if {_p} is online:
+        if scoreboard tags of {_p} contains {_tag}:
+            if metadata tag "plc-nj-claim-pending" of {_p} is {_nonce}:
+                if {plmode::session::%{_u}%} is true:
+                    if ({tg::active::%{_u}%} ? "") is "" or "jojo":
+                        set {_ok} to true
+    remove {_tag} from scoreboard tags of {_p}
+    delete metadata tag "plc-nj-claim-pending" of {_p}
+    if {_ok} is false:
+        send "&7Выдача не подтверждена безопасной проверкой. Не изменяю владение." to {_p}
+        stop
+    if plcScHasNumeric({_p}, {_id}) is false:
+        stop
+    if {tg::active::%{_u}%} is not "jojo":
+        tgSelect({_p}, "jojo")
+    plcScSave({_p}, {_id})
+    send "&aНабор получен. Призови стенд, затем используй предметы техник." to {_p}

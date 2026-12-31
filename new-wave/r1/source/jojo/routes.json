@@ -1,0 +1,102 @@
+{
+  "kit_base_sha256": {
+    "706": "cd1bb317fdccab76b381d2ec63d3d3deca3de6d4fd8bd0023428cdf47daee42e",
+    "707": "27e6158d23bae7ade93eba6961ba7aa2db8abceaa2b9e730f644930e6e47317f",
+    "803": "8512308797d956015db695360b0f4808624f09819a8c7d46f91fe4133584dbda"
+  },
+  "disp_base_sha256": "a562c3f9df13003cf7f84036dbeeaa76dcd25250503b36a10bb7bfd006500e19",
+  "routes": [
+    {
+      "sid": 706,
+      "key": "rope_bind",
+      "model": "anime:ability/jj/beam_0ffc4961f",
+      "action": "beam",
+      "anchor": "anime:ability/jj/stand_c2b397851",
+      "legacy": "Выстрел",
+      "display": "Закрепить аркан",
+      "description": "ПКМ по видимому твёрдому блоку, до 8 блоков."
+    },
+    {
+      "sid": 706,
+      "key": "rope_glide",
+      "model": "anime:ability/jj/blast_9672b8bbc",
+      "action": "blast",
+      "anchor": "anime:ability/jj/stand_c2b397851",
+      "legacy": "Меткий выстрел",
+      "display": "Скольжение по аркану",
+      "description": "ПКМ: скольжение до 5 блоков; аркан снимается."
+    },
+    {
+      "sid": 706,
+      "key": "rope_release",
+      "model": "anime:ability/jj/buff_8e3eda8b3",
+      "action": "buff",
+      "anchor": "anime:ability/jj/stand_c2b397851",
+      "legacy": "Лайм",
+      "display": "Удар арканом / отзыв",
+      "description": "ПКМ: удар по цели в 4 блоках; без цели - отзыв."
+    },
+    {
+      "sid": 707,
+      "key": "sound_record",
+      "model": "anime:ability/jj/freeze_bca5748f1",
+      "action": "freeze",
+      "anchor": "anime:ability/jj/stand_83dde56e6",
+      "legacy": "Звук",
+      "display": "Записать звук",
+      "description": "ПКМ: создать и записать звук на 8 секунд."
+    },
+    {
+      "sid": 707,
+      "key": "sound_mark",
+      "model": "anime:ability/jj/wither_ad6ba515c",
+      "action": "wither",
+      "anchor": "anime:ability/jj/stand_83dde56e6",
+      "legacy": "Тишина",
+      "display": "Звуковая метка",
+      "description": "ПКМ по видимой цели до 6 блоков с записью."
+    },
+    {
+      "sid": 707,
+      "key": "sound_release",
+      "model": "anime:ability/jj/barrage_5235c28d2",
+      "action": "barrage",
+      "anchor": "anime:ability/jj/stand_83dde56e6",
+      "legacy": "Удар",
+      "display": "Высвободить звук",
+      "description": "ПКМ: высвободить звук на помеченной цели до 8 блоков."
+    },
+    {
+      "sid": 803,
+      "key": "heat_touch",
+      "model": "anime:ability/jj/burn_54bca57d2",
+      "action": "burn",
+      "anchor": "anime:ability/jj/stand_0b504980c",
+      "legacy": "Заряд Speed King",
+      "display": "Контактный нагрев",
+      "description": "ПКМ по видимой цели до 2,5 блока."
+    },
+    {
+      "sid": 803,
+      "key": "heat_charge",
+      "model": "anime:ability/jj/blast_b0aac5e2b",
+      "action": "blast",
+      "anchor": "anime:ability/jj/stand_0b504980c",
+      "legacy": "Бомба",
+      "display": "Накопить тепло",
+      "description": "ПКМ по той же цели в контакте, максимум 3."
+    },
+    {
+      "sid": 803,
+      "key": "heat_release",
+      "model": "anime:ability/jj/wave_429798a55",
+      "action": "wave",
+      "anchor": "anime:ability/jj/stand_0b504980c",
+      "legacy": "Подрыв",
+      "display": "Высвободить тепло",
+      "description": "ПКМ: высвободи накопленное тепло до 5 блоков."
+    }
+  ],
+  "pack": "PLCraft_New_Stands_Native_R1.zip",
+  "deploy": "HOLD: inspect native priority, other overlapping handlers, test exact player and Minecraft client; all dependencies FX/animation required"
+}

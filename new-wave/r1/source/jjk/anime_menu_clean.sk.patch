@@ -1,0 +1,54 @@
+--- production/anime_menu_clean.sk
++++ patched/anime_menu_clean.sk
+@@ -15,7 +15,7 @@
+         set {_slot} to loop-number - 1
+         set slot {_slot} of {_inv} to {_glass}
+ 
+-function amOpenMain(p: player):
++function amBuildMain(p: player) :: inventory:
+     set {_inv} to chest inventory with 6 rows named "&5ANIME MULTIVERSE"
+     amFrame({_inv}, 54)
+ 
+@@ -59,8 +59,8 @@
+     set {_item} to enchanted book named "&b&lМЕГУМИ · СТАРТОВЫЙ" with lore "&7Герой сезона · бесплатно" and "&eПолучить Печать Десяти Теней"
+     set item model of {_item} to "anime:hero/megumi"
+     set slot 29 of {_inv} to {_item}
+-    set {_newIds::*} to "ex_reggie" and "ex_uro"
+-    set {_newSlots::*} to 39 and 41
++    set {_newIds::*} to "ex_reggie", "ex_uro", "ex_hazenoki", "ex_charles" and "ex_kirara"
++    set {_newSlots::*} to 39, 41, 37, 40 and 43
+     loop {_newIds::*}:
+         set {_i} to loop-index parsed as integer
+         set {_newId} to loop-value
+@@ -71,9 +71,16 @@
+             set {_card} to enchanted book named "&a&l%{_newName}%" with lore "&bНОВОЕ В СЕЗОНЕ" and "&7R: %{_newR}%" and "&7G: %{_newG}%" and "&eНажми, чтобы выбрать"
+         else:
+             set {_card} to paper named "&d&l%{_newName}%" with lore "&bНОВОЕ В СЕЗОНЕ" and "&7R: %{_newR}%" and "&7G: %{_newG}%" and "&cНужно %jexNeed({_newId})% очков · не списываются"
+-        set item model of {_card} to jexModel({_newId}, "r")
++        if jexVisualFocus({_newId}) is true:
++            set item model of {_card} to "anime:hero/%{_newId}%"
++        else:
++            set item model of {_card} to jexModel({_newId}, "r")
+         set slot {_newSlots::%{_i}%} of {_inv} to {_card}
+-    open {_inv} to {_p}
++    return {_inv}
++
++function amOpenMain(p: player):
++    set {_menu} to amBuildMain({_p})
++    open {_menu} to {_p}
+ 
+ function amNewMageSlots() :: numbers:
+     return 46, 47, 48, 50, 51 and 52
+@@ -756,6 +763,12 @@
+             jexSelect(player, "ex_reggie")
+         else if {_slot} is 41:
+             jexSelect(player, "ex_uro")
++        else if {_slot} is 37:
++            jexSelect(player, "ex_hazenoki")
++        else if {_slot} is 40:
++            jexSelect(player, "ex_charles")
++        else if {_slot} is 43:
++            jexSelect(player, "ex_kirara")
+         stop
+ 
+     if name of event-inventory is "&5ANIME - КЛАВИШИ":

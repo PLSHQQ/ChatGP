@@ -1,0 +1,37 @@
+name: PLCraft New Wave R1 candidate
+on:
+  push:
+    branches:
+      - plcraft/new-wave-r1
+    paths:
+      - 'new-wave/r1/**'
+      - '.github/workflows/plcraft-new-wave-r1.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and verify exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd new-wave/r1
+          cat parts/pack.00 parts/pack.01 parts/pack.02 > PLCraft_NEW_WAVE_R1_1.21.11_CANDIDATE.zip
+          echo '0c098f8b180eaa5a5a3b8eab7d87eaace950fffe701e1d6c316813b9951529d7  PLCraft_NEW_WAVE_R1_1.21.11_CANDIDATE.zip' | sha256sum --check
+          echo '6e529bcbe017e0bdb649f752c15f21316689c56a  PLCraft_NEW_WAVE_R1_1.21.11_CANDIDATE.zip' | sha1sum --check
+          unzip -tq PLCraft_NEW_WAVE_R1_1.21.11_CANDIDATE.zip
+      - name: Publish reviewed candidate only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd new-wave/r1
+          tag=plcraft-new-wave-r1-candidate-20261231
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Candidate already published; no overwrite"
+            exit 0
+          fi
+          gh release create "$tag" PLCraft_NEW_WAVE_R1_1.21.11_CANDIDATE.zip PLCraft_NEW_WAVE_R1_RESOURCE_DELTA.zip PLCraft_NEW_WAVE_R1_CODE_AND_QA.zip pack_manifest.json --target "$GITHUB_SHA" --prerelease --title "PLCraft New Wave R1 candidate" --notes-file README_RU.md

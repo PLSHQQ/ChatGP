@@ -1,0 +1,20 @@
+--- live/plcraft_stand_collection.sk
++++ candidate/plcraft_stand_collection.sk
+@@ -436,10 +436,17 @@
+             else if {_kind} is "requiem_chariot":
+                 set {_hint} to "&7Победи Диаволо и используй Стрелу Реквиема"
+                 set {_hint2} to "&8на призванном Silver Chariot."
++            else if {_id} is 706 or 707 or 803:
++                set {_hint} to "&7Получение: существующий цифровой маршрут JoJo."
++                set {_hint2} to "&8Новый прямой выбор пока закрыт; справка /jojo help."
+             else:
+                 set {_hint} to "&7Найди соответствующего героя в /jojo."
+                 set {_hint2} to "&8В коллекцию попадёт только полученный стенд."
+             set {_i} to armor stand named "&8%{_n}%" with lore "&7Не открыт" and {_hint} and {_hint2}
++        if {_id} is 706 or 707 or 803:
++            set item model of {_i} to plcJgIcon({_id})
++            if {plcStandHistory::%{_u}%::%{_id}%} is set:
++                set lore of {_i} to "&aОткрыт · запись коллекции" and "&7Подробные способности: /jojo help." and "&7Старый полученный стенд не заменяется автоматически."
+         set slot {_slot} of {_inv} to {_i}
+     loop 9 times:
+         set {_slot} to 35 + loop-number
