@@ -1,0 +1,4 @@
+# false by default; enable only after testing on a staging server.
+enabled: false
+# Only enable map labels after a verified R2 terrain world (map defaults to old terrain).
+landmarks-enabled: false
