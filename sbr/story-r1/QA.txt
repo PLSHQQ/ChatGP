@@ -1,0 +1,5 @@
+31.12.2026 — R1
+PASS: Java 21 compile against existing Paper API 1.21.11, addon JAR verified.
+PASS: 408 standalone assertions, all 30 missions across nine simulated stages. Cases: IDs, chapter order, status, timeouts, miss and skips, dismount, action debounce, one timing success per cycle, separate per-player state.
+PASS: isolated Purpur 1.21.11-2568, original Frontier 1.1.1 JAR caed7d... loaded 9 courses, 3 modes, 50 trials. Story plugin loaded disabled with compatible=true. Console admin on/status/off/status verified, clean stop. No production changes.
+HOLD: no actual Minecraft player joined; exact production JAR differs in earlier metadata, no client gameplay, no visual screenshot, no party test, no physical terrain adjustment or permanent unlocks. A temporary Mojang public key DNS warning was environmental, isolated server only; core plugins both enabled.
