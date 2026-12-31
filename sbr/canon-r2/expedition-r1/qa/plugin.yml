@@ -1,0 +1,8 @@
+name: PLCraftExpeditionQA
+version: '1.0.0'
+main: ExpeditionQa
+api-version: '1.21.11'
+depend: [PLCraftFrontier, PLCraftSBRExpedition]
+commands:
+  expeditionqa:
+    description: Isolated mounted speed QA
