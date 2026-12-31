@@ -1,0 +1,8 @@
+name: PLCraftSBRMapDelta
+version: '0.2.0'
+main: MapDelta
+api-version: '1.21.11'
+depend: [PLCraftFrontier]
+commands:
+  sbrmapdelta:
+    description: Staging-only map delta
