@@ -1,0 +1,20 @@
+SBR R2 — 31 декабря 2026. Изолированные проверки, production НЕ менялся.
+
+BASE: точное скачивание установленного PLCraftFrontier-1.1.1-PLCraftUnified.jar
+1932873641e9af9f4895ae9a31304a17cba489b65a1d017803675e47f4905e32
+MAP: 49e7fa0831fef6bbc812e8bd280af4b148b93499655b181cb16d848a71b2c04a
+STORY: 317545280017a551ea961d76ffbc5e0198c2cc9daad153680959475016762827
+DELTA: f429d2b483f43d9ebdf652ca27a6d252d41c81d0715602a83d465a2be59f177e
+
+PASS: Java 21, Paper API 1.21.11, compilation; 612 assertions, 35 narrative missions across 9 stages including 9 encounters, conditional openings, movement, ACT3 gate, nine Corpse evidence categories.
+PASS: actual FRT decode/re-encode and palette/biome validation. 12 structures in nine existing stage geometry resources. Nine 9-block protected corridors and both route branches preserved. Exactly nine terrain binary resources changed. Code, routes, 50 trials, config and resource pack SHA inside JAR unchanged.
+PASS: isolated Purpur 1.21.11-2568 accepted the patched Frontier native generator and R2 story; 9 courses / 3 modes / 50 trials.
+PASS: 267/267 native generated world block checks: 12 landmarks plus 255 route/checkpoint/rest/relic floor, foot and head samples versus exact baseline.
+PASS: 64 native display checks, nine encounter profiles, 46 fixture showEntity calls, actual nonpersistent private display entities, no Damageable/actual player damage, reuse and cleanup.
+PASS: exact baseline Frontier native server + final R2 add-on + staging migration:
+  preflight 29,701 original / 0 new / 0 conflicts;
+  applied all 29,701; verified 0 original / 29,701 new / 0 conflicts;
+  actual map QA again 267/267 and private display checks 64;
+  inverse rollback all 29,701; verified 29,701 original / 0 new / 0 conflicts.
+PASS: clean stop both isolated servers. Test-server-only Mojang DNS warning, no game authentication/client test.
+HOLD: production installation, real Minecraft client, actual simultaneous riders, all stages played by humans, actual native persistent stand unlocks, complete combat bosses and new map historical dimensions. User data, server world, records and collections were not accessed/changed.
