@@ -1,0 +1,170 @@
+[
+  {
+    "template": "plcsbr:san_diego_church",
+    "dimensions": [
+      23,
+      18,
+      27
+    ],
+    "voxel_count": 2789,
+    "states": 13,
+    "sha256": "c755f98621a140cf6572351597c14ab2bf8144183acc3c5ab0d267c947f25ec3",
+    "stage": 1,
+    "description": "Finish: Santa Maria Novella; original architecture adapted.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:red_canyon_camp",
+    "dimensions": [
+      21,
+      12,
+      21
+    ],
+    "voxel_count": 431,
+    "states": 9,
+    "sha256": "ce577e4178bb1d501866b2e3335dde01c85d75df5b7023aa84941841df3d6490",
+    "stage": 2,
+    "description": "Red Canyon camp; Zombie Horse visual area, no fake horse award.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:devils_palm",
+    "dimensions": [
+      25,
+      14,
+      25
+    ],
+    "voxel_count": 1084,
+    "states": 8,
+    "sha256": "a3d5f47998c12747d9637c538e504dbea5a060b176a1d3185fa943dfdd484287",
+    "stage": 2,
+    "description": "Devil’s Palm and Left Arm visual area; no free permanent unlock.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:rocky_mountain_refuge",
+    "dimensions": [
+      25,
+      17,
+      25
+    ],
+    "voxel_count": 1961,
+    "states": 7,
+    "sha256": "c2a7ad248480806316ebfb8c0482d217e59260f1656a3eacbb27dc04d7b1f45f",
+    "stage": 3,
+    "description": "Rocky Mountains village refuge, Scary Monsters region.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:ringo_cabin",
+    "dimensions": [
+      20,
+      14,
+      19
+    ],
+    "voxel_count": 1379,
+    "states": 12,
+    "sha256": "4a369a7652accdf8dc815773314c9e00f1c51d7c886266321ce15077c3b3cfca",
+    "stage": 4,
+    "description": "Ringo’s cabin: Mandom story encounter.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:mississippi_bridge",
+    "dimensions": [
+      31,
+      11,
+      19
+    ],
+    "voxel_count": 578,
+    "states": 6,
+    "sha256": "07dd8dad4f6d99bb5e9f3002090aa36578a8848444ca5424fd9ffcc72f866426",
+    "stage": 5,
+    "description": "River crossing option, original Minecraft bridge not canon literal.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:chicago_blocks",
+    "dimensions": [
+      31,
+      20,
+      27
+    ],
+    "voxel_count": 5585,
+    "states": 7,
+    "sha256": "6568991104cafd52d4e9fbb0849fc2ca190d39e96e643793436050f4c9848cb4",
+    "stage": 5,
+    "description": "Chicago historic-inspired street facade, adapted.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:sugar_mountain",
+    "dimensions": [
+      27,
+      24,
+      27
+    ],
+    "voxel_count": 2882,
+    "states": 8,
+    "sha256": "4170a1e4a7374d48ad2315cee225fbae5073a235f333fff2f92598f7575bbfbb",
+    "stage": 6,
+    "description": "Snowy tree, truthful trade story.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:gettysburg_ruin",
+    "dimensions": [
+      25,
+      13,
+      22
+    ],
+    "voxel_count": 2047,
+    "states": 9,
+    "sha256": "bad9ac4987ffa3fb05684eff1de28064231d104c91879461a0b3fe83462de51b",
+    "stage": 7,
+    "description": "Civil War ruin and water well.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:valentine_train",
+    "dimensions": [
+      39,
+      12,
+      13
+    ],
+    "voxel_count": 1629,
+    "states": 11,
+    "sha256": "8d95491f3cc281ef775a94d1033dc84a517e74d28aa17eca554e0247da3961eb",
+    "stage": 8,
+    "description": "Decorative train and golden-spin encounter stage.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:union_beach_port",
+    "dimensions": [
+      28,
+      12,
+      23
+    ],
+    "voxel_count": 1565,
+    "states": 10,
+    "sha256": "da5794286db271357417102d72f90796ddf71b71eed1e9a4c5f4b68c6030ac73",
+    "stage": 8,
+    "description": "Ferry port, next stage launch.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  },
+  {
+    "template": "plcsbr:trinity_church",
+    "dimensions": [
+      29,
+      32,
+      31
+    ],
+    "voxel_count": 5763,
+    "states": 11,
+    "sha256": "203575e6748ce688a6fb955d7f1db5024847c089f8fd19ab893071cdee923f6f",
+    "stage": 9,
+    "description": "Trinity Church finish, original stylized architecture.",
+    "status": "PLCRAFT-ADAPTATION: unplaced template"
+  }
+]
