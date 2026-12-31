@@ -1,0 +1,2 @@
+# Candidate; enable on a staging server only, before any participant enters a race.
+enabled: false
