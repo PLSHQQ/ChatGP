@@ -1,0 +1,13 @@
+name: PLCraftSBRExpedition
+version: '0.1.0'
+main: ru.plcraft.sbrexpedition.ExpeditionPlugin
+api-version: '1.21.11'
+depend: [PLCraftFrontier]
+commands:
+  sbrgear:
+    description: Снабжение и лошади Steel Ball Run
+permissions:
+  frontier.expedition.play:
+    default: true
+  frontier.expedition.admin:
+    default: op
