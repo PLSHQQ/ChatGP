@@ -1,0 +1,8 @@
+name: PLCraftSbrMapQA
+version: '1.0.0'
+main: MapQa
+api-version: '1.21.11'
+depend: [PLCraftFrontier, PLCraftSBRStory]
+commands:
+  sbrmapqa:
+    description: Isolated map generation QA
