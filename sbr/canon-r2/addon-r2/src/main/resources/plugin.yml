@@ -1,0 +1,14 @@
+name: PLCraftSBRStory
+version: '0.2.0'
+main: ru.plcraft.sbrstory.SbrStoryPlugin
+api-version: '1.21.11'
+depend: [PLCraftFrontier]
+commands:
+  sbrstory:
+    description: Сюжетные испытания Steel Ball Run
+    usage: /sbrstory
+permissions:
+  frontier.story.play:
+    default: true
+  frontier.story.admin:
+    default: op
